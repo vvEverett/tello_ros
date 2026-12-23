@@ -1,0 +1,44 @@
+<!-- launch/NTU.launch without AirSLAM, rviz and rosbag; the GUI is started by drive_gui.py. -->
+<launch>
+    <arg name="net"/>
+    <arg name="scenario"/>
+    <arg name="seed"/>
+    <arg name="out"/>
+
+    <!-- authors' nodes -->
+    <node pkg="tello_ros" type="multi_tello_node.py" name="multi_tello_node" output="screen">
+        <rosparam subst_value="true">
+            tello_configs:
+                - id: "0"  # N
+                  ip: "$(arg net).10"
+                  video_port: 11111
+                - id: "1"  # T
+                  ip: "$(arg net).21"
+                  video_port: 11118
+                - id: "2"  # U
+                  ip: "$(arg net).22"
+                  video_port: 11119
+        </rosparam>
+    </node>
+    <node pkg="tello_ros" type="tello_slam_control.py" name="tello_slam_control_0" output="screen">
+        <param name="ID" value="0"/>
+        <param name="POSE_TOPIC_NAME" value="/exp0/AirSLAM/frame_pose"/>
+    </node>
+    <node pkg="tello_ros" type="tello_slam_control.py" name="tello_slam_control_1" output="screen">
+        <param name="ID" value="1"/>
+        <param name="POSE_TOPIC_NAME" value="/exp1/AirSLAM/frame_pose"/>
+    </node>
+    <node pkg="tello_ros" type="tello_slam_control.py" name="tello_slam_control_2" output="screen">
+        <param name="ID" value="2"/>
+        <param name="POSE_TOPIC_NAME" value="/exp2/AirSLAM/frame_pose"/>
+    </node>
+
+    <!-- stand-in for AirSLAM, and the recorder: not the authors' code -->
+    <node pkg="tello_ros" type="standin_slam.py" name="standin_slam" output="screen">
+        <param name="scenario" value="$(arg scenario)"/>
+        <param name="seed" value="$(arg seed)"/>
+    </node>
+    <node pkg="tello_ros" type="recorder.py" name="recorder" output="screen">
+        <param name="out" value="$(arg out)"/>
+    </node>
+</launch>
